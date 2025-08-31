@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diet Tracker - Selezione Pasti</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            animation: fadeInDown 0.5s ease;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 20px;
+        }
+
+        @media (max-width: 968px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .meal-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .meal-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .meal-icon {
+            margin-right: 10px;
+            font-size: 2rem;
+        }
+
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .food-circle {
+            aspect-ratio: 1;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border: 3px solid transparent;
+            padding: 10px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .food-circle:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .food-circle.selected {
+            color: white !important;
+            border: 4px solid #ffffff;
+            transform: scale(1.08);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .food-circle.selected::after {
+            content: "✓";
+            position: absolute;
+            top: 3px;
+            right: 8px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .food-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            line-height: 1.1;
+        }
+
+        .food-details {
+            font-size: 0.7rem;
+            opacity: 0.8;
+        }
+
+        .food-calories {
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-top: 2px;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 20px;
+        }
+
+        .summary-header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 1.3rem;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .calorie-counter {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .calorie-display {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .calorie-label {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .progress-section {
+            margin-bottom: 25px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 25px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .macro-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .macro-item {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .macro-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .macro-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .selected-meals {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .selected-meals h4 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .meal-tag {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            margin: 2px;
+        }
+
+        .action-buttons {
+            display: grid;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d, #495057);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            animation: slideIn 0.5s ease;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border-left: 4px solid #ffc107;
+        }
+
+        .alert-info {
+            background: #cce7ff;
+            color: #004085;
+            border-left: 4px solid #007bff;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .meal-time {
+            font-size: 0.85rem;
+            color: #666;
+            margin-left: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🥗 Diet Tracker Pro</h1>
+            <p>Seleziona i tuoi pasti del giorno</p>
+        </div>
+
+        <div class="main-grid">
+            <!-- Sezione Pasti -->
+            <div class="meals-container">
+                <!-- Colazione -->
+                <div class="meal-section">
+                    <div class="meal-header">
+                        <span class="meal-icon">☕</span>
+                        <span>Colazione</span>
+                        <span class="meal-time">7:00 - 9:00</span>
+                    </div>
+                    <div class="food-grid" id="breakfast-grid">
+                        <!-- I pasti verranno generati qui -->
+                    </div>
+                </div>
+
+                <!-- Spuntino Post-Allenamento -->
+                <div class="meal-section">
+                    <div class="meal-header">
+                        <span class="meal-icon">🥤</span>
+                        <span>Spuntino Post-Workout</span>
+                        <span class="meal-time">10:00 - 11:00</span>
+                    </div>
+                    <div class="food-grid" id="snack-grid">
+                        <!-- I pasti verranno generati qui -->
+                    </div>
+                </div>
+
+                <!-- Pranzo -->
+                <div class="meal-section">
+                    <div class="meal-header">
+                        <span class="meal-icon">🍝</span>
+                        <span>Pranzo</span>
+                        <span class="meal-time">12:30 - 14:00</span>
+                    </div>
+                    <div class="food-grid" id="lunch-grid">
+                        <!-- I pasti verranno generati qui -->
+                    </div>
+                </div>
+
+                <!-- Merenda -->
+                <div class="meal-section">
+                    <div class="meal-header">
+                        <span class="meal-icon">🍎</span>
+                        <span>Merenda</span>
+                        <span class="meal-time">16:00 - 17:00</span>
+                    </div>
+                    <div class="food-grid" id="afternoon-grid">
+                        <!-- I pasti verranno generati qui -->
+                    </div>
+                </div>
+
+                <!-- Cena -->
+                <div class="meal-section">
+                    <div class="meal-header">
+                        <span class="meal-icon">🍽️</span>
+                        <span>Cena</span>
+                        <span class="meal-time">19:30 - 21:00</span>
+                    </div>
+                    <div class="food-grid" id="dinner-grid">
+                        <!-- I pasti verranno generati qui -->
+                    </div>
+                </div>
+
+                <!-- Extra Serale -->
+                <div class="meal-section">
+                    <div class="meal-header">
+                        <span class="meal-icon">🌙</span>
+                        <span>Extra Serale</span>
+                        <span class="meal-time">22:00 +</span>
+                    </div>
+                    <div class="food-grid" id="extra-grid">
+                        <!-- I pasti verranno generati qui -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pannello Riepilogo -->
+            <div class="summary-card">
+                <div class="summary-header">
+                    📊 Riepilogo Giornaliero
+                </div>
+
+                <div class="calorie-counter">
+                    <div class="calorie-display" id="total-calories">0</div>
+                    <div class="calorie-label">Calorie Totali</div>
+                </div>
+
+                <div class="progress-section">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill" style="width: 0%;">
+                            <span id="progress-text">0%</span>
+                        </div>
+                    </div>
+                    <div class="progress-labels">
+                        <span>0</span>
+                        <span>Target: 2000-2300</span>
+                        <span>2500+</span>
+                    </div>
+                </div>
+
+                <div class="macro-grid">
+                    <div class="macro-item">
+                        <div class="macro-value" id="total-proteins">0</div>
+                        <div class="macro-label">Proteine (g)</div>
+                    </div>
+                    <div class="macro-item">
+                        <div class="macro-value" id="total-carbs">0</div>
+                        <div class="macro-label">Carboidrati (g)</div>
+                    </div>
+                    <div class="macro-item">
+                        <div class="macro-value" id="total-fats">0</div>
+                        <div class="macro-label">Grassi (g)</div>
+                    </div>
+                </div>
+
+                <div class="selected-meals">
+                    <h4>🍽️ Pasti Selezionati</h4>
+                    <div id="selected-list">
+                        <span style="color: #999; font-size: 0.9rem;">Nessun pasto selezionato</span>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="saveDiet()">
+                        💾 Salva Dieta
+                    </button>
+                    <button class="btn btn-secondary" onclick="resetAll()">
+                        🔄 Reset Tutto
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Database dei pasti preimpostati con GRUPPI completi
+        const mealDatabase = {
+            breakfast: [
+                {
+                    name: "Colazione Proteica",
+                    items: ["Panbauletto 2 fette (50g)", "Prosciutto cotto (50g)", "Spremuta (200ml)"],
+                    calories: 338,
+                    proteins: 20,
+                    carbs: 37,
+                    fats: 8,
+                    category: "balanced"
+                },
+                {
+                    name: "Colazione Yogurt",
+                    items: ["Yogurt greco 0% (170g)", "Muesli (40g)", "Frutta fresca (150g)"],
+                    calories: 301,
+                    proteins: 18,
+                    carbs: 52,
+                    fats: 4,
+                    category: "light"
+                },
+                {
+                    name: "Colazione Nordica",
+                    items: ["Skyr (200g)", "Noci (20g)", "Frutti di bosco (150g)"],
+                    calories: 290,
+                    proteins: 22,
+                    carbs: 25,
+                    fats: 13,
+                    category: "protein"
+                },
+                {
+                    name: "Colazione Fit",
+                    items: ["Albumi (150g)", "Panbauletto (50g)", "Avocado (30g)"],
+                    calories: 256,
+                    proteins: 22,
+                    carbs: 22,
+                    fats: 8,
+                    category: "protein"
+                }
+            ],
+            snack: [
+                {
+                    name: "Post-Workout",
+                    items: ["Whey protein (30g)", "Banana (150g)"],
+                    calories: 255,
+                    proteins: 27,
+                    carbs: 36,
+                    fats: 1,
+                    category: "protein"
+                },
+                {
+                    name: "Spuntino Light",
+                    items: ["Yogurt greco (150g)", "Miele (10g)"],
+                    calories: 119,
+                    proteins: 15,
+                    carbs: 14,
+                    fats: 0,
+                    category: "light"
+                },
+                {
+                    name: "Spuntino Salato",
+                    items: ["Bresaola (50g)", "Crackers integrali (25g)"],
+                    calories: 185,
+                    proteins: 18,
+                    carbs: 12,
+                    fats: 4,
+                    category: "balanced"
+                },
+                {
+                    name: "Energy Boost",
+                    items: ["Mandorle (20g)", "Mela (200g)", "Tè verde"],
+                    calories: 220,
+                    proteins: 5,
+                    carbs: 29,
+                    fats: 11,
+                    category: "energy"
+                }
+            ],
+            lunch: [
+                {
+                    name: "Pasta e Legumi",
+                    items: ["Pasta integrale (80g)", "Ceci lessati (120g)", "Zucchine (150g)", "Olio EVO (10g)"],
+                    calories: 548,
+                    proteins: 22,
+                    carbs: 78,
+                    fats: 12,
+                    category: "carbs"
+                },
+                {
+                    name: "Riso e Proteine",
+                    items: ["Riso integrale (100g)", "Pollo petto (150g)", "Verdure miste (200g)", "Olio EVO (10g)"],
+                    calories: 685,
+                    proteins: 43,
+                    carbs: 77,
+                    fats: 13,
+                    category: "protein"
+                },
+                {
+                    name: "Salmone Gourmet",
+                    items: ["Farro (100g)", "Salmone affumicato (150g)", "Avocado (30g)", "Spinaci (200g)"],
+                    calories: 669,
+                    proteins: 42,
+                    carbs: 68,
+                    fats: 23,
+                    category: "premium"
+                },
+                {
+                    name: "Bowl Vegetariano",
+                    items: ["Quinoa (80g)", "Lenticchie (100g)", "Broccoli (150g)", "Olio EVO (10g)"],
+                    calls: 484,
+                    proteins: 20,
+                    carbs: 67,
+                    fats: 12,
+                    category: "veggie"
+                }
+            ],
+            afternoon: [
+                {
+                    name: "Merenda Proteica",
+                    items: ["Yogurt greco (150g)", "Noci (20g)"],
+                    calories: 219,
+                    proteins: 16,
+                    carbs: 8,
+                    fats: 13,
+                    category: "protein"
+                },
+                {
+                    name: "Merenda Energetica",
+                    items: ["Hummus (50g)", "Verdure crude (150g)", "Crackers (20g)"],
+                    calories: 205,
+                    proteins: 8,
+                    carbs: 22,
+                    fats: 9,
+                    category: "energy"
+                },
+                {
+                    name: "Barretta Fit",
+                    items: ["Barretta proteica (45g)"],
+                    calories: 189,
+                    proteins: 15,
+                    carbs: 12,
+                    fats: 8,
+                    category: "convenience"
+                },
+                {
+                    name: "Frutta e Noci",
+                    items: ["Pera (200g)", "Mandorle (15g)", "Tè verde"],
+                    calories: 202,
+                    proteins: 4,
+                    carbs: 32,
+                    fats: 8,
+                    category: "natural"
+                }
+            ],
+            dinner: [
+                {
+                    name: "Pollo e Verdure",
+                    items: ["Pollo petto (250g)", "Spinaci (300g)", "Patate (200g)", "Olio EVO (10g)"],
+                    calories: 664,
+                    proteins: 70,
+                    carbs: 44,
+                    fats: 15,
+                    category: "protein"
+                },
+                {
+                    name: "Salmone Deluxe",
+                    items: ["Salmone fresco (200g)", "Broccoli (200g)", "Patate dolci (200g)", "Olio EVO (10g)"],
+                    calls: 778,
+                    proteins: 50,
+                    carbs: 58,
+                    fats: 28,
+                    category: "premium"
+                },
+                {
+                    name: "Vitello Rustico",
+                    items: ["Vitello magro (200g)", "Insalata mista (150g)", "Fagioli (150g)", "Olio EVO (10g)"],
+                    calories: 685,
+                    proteins: 58,
+                    carbs: 34,
+                    fats: 27,
+                    category: "traditional"
+                },
+                {
+                    name: "Uova e Legumi",
+                    items: ["Uova intere (120g)", "Albumi (150g)", "Ceci (50g)", "Spinaci (200g)", "Olio EVO (10g)"],
+                    calories: 518,
+                    proteins: 48,
+                    carbs: 18,
+                    fats: 25,
+                    category: "protein"
+                },
+                {
+                    name: "Tofu Asian",
+                    items: ["Tofu (200g)", "Riso basmati (80g)", "Verdure asiatiche (200g)", "Olio sesamo (10g)"],
+                    calories: 678,
+                    proteins: 32,
+                    carbs: 65,
+                    fats: 25,
+                    category: "veggie"
+                }
+            ],
+            extra: [
+                {
+                    name: "Cioccolato Fondente",
+                    items: ["Cioccolato 85% (30g)"],
+                    calories: 174,
+                    proteins: 4,
+                    carbs: 7,
+                    fats: 15,
+                    category: "treat"
+                },
+                {
+                    name: "Protein Shake",
+                    items: ["Whey protein (30g)", "Latte scremato (200ml)"],
+                    calories: 190,
+                    proteins: 32,
+                    carbs: 12,
+                    fats: 1,
+                    category: "supplement"
+                },
+                {
+                    name: "Cottage Cheese",
+                    items: ["Fiocchi di latte (150g)", "Cannella", "Stevia"],
+                    calories: 150,
+                    proteins: 21,
+                    carbs: 6,
+                    fats: 4,
+                    category: "protein"
+                },
+                {
+                    name: "Serata Relax",
+                    items: ["Tisana rilassante", "Biscotti integrali (20g)"],
+                    calories: 85,
+                    proteins: 2,
+                    carbs: 16,
+                    fats: 2,
+                    category: "comfort"
+                }
+            ]
+        };
+
+        // Colori per le categorie di pasti completi
+        const categoryColors = {
+            balanced: { bg: 'linear-gradient(135deg, #10b981, #059669)', color: '#064e3b' }, // Verde equilibrato
+            light: { bg: 'linear-gradient(135deg, #06b6d4, #0891b2)', color: '#0e7490' }, // Azzurro leggero
+            protein: { bg: 'linear-gradient(135deg, #ef4444, #dc2626)', color: '#7f1d1d' }, // Rosso proteico
+            energy: { bg: 'linear-gradient(135deg, #fbbf24, #f59e0b)', color: '#92400e' }, // Giallo energetico
+            carbs: { bg: 'linear-gradient(135deg, #f97316, #ea580c)', color: '#9a3412' }, // Arancione carboidrati
+            premium: { bg: 'linear-gradient(135deg, #8b5cf6, #7c3aed)', color: '#4c1d95' }, // Viola premium
+            veggie: { bg: 'linear-gradient(135deg, #22c55e, #16a34a)', color: '#15803d' }, // Verde vegetariano
+            traditional: { bg: 'linear-gradient(135deg, #a855f7, #9333ea)', color: '#581c87' }, // Viola tradizionale
+            convenience: { bg: 'linear-gradient(135deg, #6b7280, #4b5563)', color: '#1f2937' }, // Grigio pratico
+            natural: { bg: 'linear-gradient(135deg, #84cc16, #65a30d)', color: '#365314' }, // Verde naturale
+            treat: { bg: 'linear-gradient(135deg, #ec4899, #db2777)', color: '#831843' }, // Rosa dolci
+            supplement: { bg: 'linear-gradient(135deg, #3b82f6, #2563eb)', color: '#1e3a8a' }, // Blu integratori
+            comfort: { bg: 'linear-gradient(135deg, #d97706, #b45309)', color: '#451a03' } // Marrone comfort
+        };
+
+        // Array per tracciare i pasti selezionati
+        let selectedMeals = [];
+
+        // Inizializza l'app
+        function initApp() {
+            renderMealGrids();
+            updateSummary();
+        }
+
+        // Renderizza tutte le griglie dei pasti
+        function renderMealGrids() {
+            Object.keys(mealDatabase).forEach(mealType => {
+                const grid = document.getElementById(`${mealType}-grid`);
+                grid.innerHTML = '';
+                
+                mealDatabase[mealType].forEach((food, index) => {
+                    const foodCircle = createFoodCircle(mealType, food, index);
+                    grid.appendChild(foodCircle);
+                });
+            });
+        }
+
+        // Crea un cerchietto per il cibo
+        function createFoodCircle(mealType, food, index) {
+            const circle = document.createElement('div');
+            circle.className = 'food-circle';
+            circle.setAttribute('data-meal-type', mealType);
+            circle.setAttribute('data-food-index', index);
+            
+            // Applica il colore della categoria
+            const categoryStyle = categoryColors[food.category];
+            circle.style.background = categoryStyle.bg;
+            circle.style.color = categoryStyle.color;
+            circle.style.border = `3px solid transparent`;
+            
+            circle.innerHTML = `
+                <div class="food-name">${food.name}</div>
+                <div class="food-details">${food.grams}g</div>
+                <div class="food-calories">${food.calories} kcal</div>
+            `;
+            
+            circle.addEventListener('click', () => toggleFood(mealType, food, index, circle));
+            
+            return circle;
+        }
+
+        // Toggle selezione cibo
+        function toggleFood(mealType, food, index, element) {
+            const foodId = `${mealType}-${index}`;
+            const existingIndex = selectedMeals.findIndex(meal => meal.id === foodId);
+            
+            if (existingIndex !== -1) {
+                // Rimuovi dalla selezione
+                selectedMeals.splice(existingIndex, 1);
+                element.classList.remove('selected');
+                
+                // Ripristina il colore della categoria
+                const categoryStyle = categoryColors[food.category];
+                element.style.color = categoryStyle.color;
+                
+                showNotification(`${food.name} rimosso`, 'info');
+            } else {
+                // Aggiungi alla selezione
+                selectedMeals.push({
+                    id: foodId,
+                    mealType: mealType,
+                    ...food
+                });
+                element.classList.add('selected');
+                element.style.color = 'white';
+                
+                showNotification(`${food.name} aggiunto`, 'success');
+            }
+            
+            updateSummary();
+        }
+
+        // Aggiorna il riepilogo
+        function updateSummary() {
+            let totalCalories = 0;
+            let totalProteins = 0;
+            let totalCarbs = 0;
+            let totalFats = 0;
+            
+            selectedMeals.forEach(meal => {
+                totalCalories += meal.calories;
+                totalProteins += meal.proteins;
+                totalCarbs += meal.carbs;
+                totalFats += meal.fats;
+            });
+            
+            // Aggiorna i valori nel DOM
+            document.getElementById('total-calories').textContent = totalCalories;
+            document.getElementById('total-proteins').textContent = Math.round(totalProteins);
+            document.getElementById('total-carbs').textContent = Math.round(totalCarbs);
+            document.getElementById('total-fats').textContent = Math.round(totalFats);
+            
+            // Aggiorna la barra di progresso
+            updateProgressBar(totalCalories);
+            
+            // Aggiorna la lista dei pasti selezionati
+            updateSelectedMealsList();
+        }
+
+        // Aggiorna la barra di progresso
+        function updateProgressBar(totalCalories) {
+            const targetMin = 2000;
+            const targetMax = 2300;
+            const progress = (totalCalories / targetMax) * 100;
+            const progressBar = document.getElementById('progress-fill');
+            const progressText = document.getElementById('progress-text');
+            
+            progressBar.style.width = Math.min(progress, 100) + '%';
+            progressText.textContent = Math.round(progress) + '%';
+            
+            // Cambia colore in base al progresso
+            if (totalCalories < targetMin) {
+                progressBar.style.background = 'linear-gradient(90deg, #fbbf24, #f59e0b)'; // Giallo
+            } else if (totalCalories <= targetMax) {
+                progressBar.style.background = 'linear-gradient(90deg, #10b981, #059669)'; // Verde
+            } else {
+                progressBar.style.background = 'linear-gradient(90deg, #ef4444, #dc2626)'; // Rosso
+            }
+        }
+
+        // Aggiorna la lista dei pasti selezionati
+        function updateSelectedMealsList() {
+            const container = document.getElementById('selected-list');
+            
+            if (selectedMeals.length === 0) {
+                container.innerHTML = '<span style="color: #999; font-size: 0.9rem;">Nessun pasto selezionato</span>';
+            } else {
+                container.innerHTML = selectedMeals.map(meal => 
+                    `<span class="meal-tag">${meal.name}</span>`
+                ).join('');
+            }
+        }
+
+        // Salva la dieta
+        function saveDiet() {
+            if (selectedMeals.length === 0) {
+                showNotification('Seleziona almeno un pasto prima di salvare!', 'warning');
+                return;
+            }
+            
+            const dietData = {
+                date: new Date().toLocaleDateString('it-IT'),
+                selectedMeals: selectedMeals,
+                totals: {
+                    calories: document.getElementById('total-calories').textContent,
+                    proteins: document.getElementById('total-proteins').textContent,
+                    carbs: document.getElementById('total-carbs').textContent,
+                    fats: document.getElementById('total-fats').textContent
+                }
+            };
+            
+            // Simula il salvataggio (in una app reale salveresti su database)
+            console.log('Dieta salvata:', dietData);
+            showNotification(`Dieta salvata con successo! ${selectedMeals.length} pasti selezionati.`, 'success');
+        }
+
+        // Reset tutto
+        function resetAll() {
+            if (confirm('Sei sicuro di voler deselezionare tutti i pasti?')) {
+                selectedMeals = [];
+                
+                // Rimuovi la classe selected da tutti i cerchietti e ripristina i colori
+                document.querySelectorAll('.food-circle.selected').forEach(circle => {
+                    circle.classList.remove('selected');
+                    const mealType = circle.getAttribute('data-meal-type');
+                    const foodIndex = circle.getAttribute('data-food-index');
+                    const food = mealDatabase[mealType][foodIndex];
+                    const categoryStyle = categoryColors[food.category];
+                    circle.style.color = categoryStyle.color;
+                });
+                
+                updateSummary();
+                showNotification('Tutti i pasti sono stati deselezionati', 'warning');
+            }
+        }
+
+        // Mostra notifiche
+        function showNotification(message, type) {
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            
+            document.querySelector('.container').insertBefore(
+                alert, 
+                document.querySelector('.header').nextSibling
+            );
+            
+            setTimeout(() => {
+                alert.remove();
+            }, 3000);
+        }
+
+        // Inizializza l'app quando la pagina è caricata
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
